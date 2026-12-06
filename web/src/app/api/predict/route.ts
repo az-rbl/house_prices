@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { runPrediction, type PredictionInput } from "@/lib/predict-worker";
+import type { PredictionInput, PredictionResult } from "@/lib/house-schema";
 
 const NUMERIC_FIELDS: (keyof PredictionInput)[] = [
   "property_size_sqft",
@@ -61,11 +61,42 @@ export async function POST(request: Request) {
       sanitized[field] = val;
     }
 
-    const result = await runPrediction(sanitized as unknown as PredictionInput);
-    return NextResponse.json(result);
+    const baseUrl = (
+      process.env.INFERENCE_SERVICE_URL || "http://127.0.0.1:8000"
+    ).replace(/\/+$/, "");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (process.env.INFERENCE_API_KEY) {
+      headers["X-API-Key"] = process.env.INFERENCE_API_KEY;
+    }
+
+    const upstream = await fetch(`${baseUrl}/predict`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(sanitized),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+
+    const data = await upstream.json().catch(() => null);
+
+    if (!upstream.ok) {
+      const detail =
+        (data && (data.detail || data.error)) ||
+        `Inference service returned HTTP ${upstream.status}`;
+      return NextResponse.json({ error: detail }, { status: 502 });
+    }
+
+    return NextResponse.json(data as PredictionResult);
   } catch (err) {
+    const isTimeout = err instanceof Error && err.name === "TimeoutError";
     const message =
-      err instanceof Error ? err.message : "Failed to run prediction";
-    return NextResponse.json({ error: message }, { status: 500 });
+      err instanceof Error ? err.message : "Failed to reach inference service";
+    return NextResponse.json(
+      { error: isTimeout ? "Inference service timed out" : message },
+      { status: isTimeout ? 504 : 502 }
+    );
   }
 }

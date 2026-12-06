@@ -40,11 +40,9 @@ import {
   FURNISHING_STATUSES,
   NO_BUY_PRESET,
   PROPERTY_TYPES,
+  type PredictionInput,
+  type PredictionResult,
 } from "@/lib/house-schema";
-import type {
-  PredictionInput,
-  PredictionResult,
-} from "@/lib/predict-worker";
 
 type NumericField = {
   [K in keyof PredictionInput]: PredictionInput[K] extends number ? K : never;

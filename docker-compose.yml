@@ -1,0 +1,61 @@
+services:
+  inference:
+    image: ca0f356d1de4acr.azurecr.io/house-prices-inference:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${INFERENCE_PORT:-8000}:80"
+    environment:
+      PORT: "80"
+      INFERENCE_API_KEY: ${INFERENCE_API_KEY:-}
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    image: ca0f356d1de4acr.azurecr.io/house-prices-web:latest
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      INFERENCE_SERVICE_URL: ${INFERENCE_SERVICE_URL:-http://inference}
+      INFERENCE_API_KEY: ${INFERENCE_API_KEY:-}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1G
+    depends_on:
+      inference:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped

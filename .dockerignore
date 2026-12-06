@@ -1,0 +1,14 @@
+.git
+.gitignore
+venv
+web
+notebooks
+mlruns
+mlflow.db
+mlflowsrvr.py
+data/*.csv
+data/*.npy
+models/plots
+__pycache__
+*.pyc
+.env
