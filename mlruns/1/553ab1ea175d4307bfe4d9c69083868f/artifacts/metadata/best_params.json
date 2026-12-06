@@ -1,0 +1,24 @@
+{
+  "best_params": {
+    "n_layers": 2,
+    "activation": "relu",
+    "use_batchnorm": true,
+    "dropout_rate": 0.1,
+    "l2_reg": 2.9204338471814107e-05,
+    "learning_rate": 0.000816845589476017,
+    "batch_size": 256,
+    "use_class_weight": true,
+    "units_l0": 160,
+    "units_l1": 64
+  },
+  "test_metrics": {
+    "test_loss": 0.03269513323903084,
+    "test_roc_auc": 0.999939420903604,
+    "test_pr_auc": 0.999794947419085,
+    "test_accuracy": 0.9967,
+    "test_precision": 0.988805166846071,
+    "test_recall": 0.9969611460820491,
+    "test_f1": 0.9928664072632944,
+    "optimal_threshold": 0.8006856441497803
+  }
+}
