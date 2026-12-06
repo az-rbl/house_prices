@@ -3,10 +3,10 @@
 *La declaración sigue el modelo de 6 campos de la UNED/ACRL AID Framework.*  
 
 **Estudiante**  
-- **Nombre y apellidos**:  
+- **Nombre y apellidos**:  Raúl Badillo Lora
 - **Repositorio (URL)**: https://github.com/az-rbl/house_prices  
 - **Fecha de entrega**: 2026-12-06  
-- **Asignatura**:  
+- **Asignatura**:  Redes Neuronales Artificiales
 
 **1. Herramientas utilizadas**  
 
